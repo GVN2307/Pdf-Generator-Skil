@@ -1,0 +1,247 @@
+/* Universal Print & Academic CSS for WeasyPrint / Playwright */
+
+@page {
+  size: A4;
+  margin: 1in 1in 1in 1.25in; /* IEEE / University binding gutter */
+  @top-left {
+    content: string(doc-org);
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 9pt;
+    color: #475569;
+  }
+  @top-right {
+    content: string(doc-title);
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 9pt;
+    color: #475569;
+  }
+  @bottom-center {
+    content: counter(page);
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 10pt;
+    color: #0F172A;
+  }
+}
+
+/* Cover & Certificate: No headers or page numbers */
+@page cover {
+  margin: 1in 1in 1in 1.25in;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+/* Front Matter: Lowercase Roman numerals */
+@page frontmatter {
+  margin: 1in 1in 1in 1.25in;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center {
+    content: "(" counter(page, lower-roman) ")";
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 10pt;
+  }
+}
+
+/* Main Body: Arabic numerals starting cleanly at 1 */
+@page mainbody {
+  @bottom-center {
+    content: counter(page, decimal);
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 10pt;
+  }
+}
+
+/* Mobile 6x9 Override (Add class="mobile-6x9" on <body> if needed) */
+@page mobile {
+  size: 6in 9in;
+  margin: 0.5in;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center {
+    content: counter(page);
+    font-size: 9pt;
+    color: #64748B;
+  }
+}
+
+/* Named Page Assignments */
+.cover-page, .certificate-page { page: cover; break-after: page; }
+.front-matter { page: frontmatter; break-before: page; }
+.main-body { page: mainbody; counter-reset: page 1; }
+body.mobile-6x9 { page: mobile; font-size: 10pt; line-height: 1.25; }
+
+/* Base Academic Typography */
+body {
+  font-family: "Times New Roman", "Liberation Serif", "Noto Serif", Georgia, serif;
+  font-size: 12pt;
+  line-height: 1.5;
+  color: #111827;
+  margin: 0;
+  padding: 0;
+}
+
+/* Professional Mode Override */
+body.professional {
+  font-family: "Inter", "Roboto", "Noto Sans", Helvetica, Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.45;
+}
+
+/* Running String Helpers */
+.meta-org { string-set: doc-org content(); display: none; }
+.meta-title { string-set: doc-title content(); display: none; }
+
+/* Structural Breaks */
+section.chapter {
+  break-before: page;
+  page-break-before: always;
+}
+section.chapter:first-of-type {
+  break-before: auto;
+  page-break-before: auto;
+}
+
+h1, h2, h3, h4 {
+  break-after: avoid;
+  page-break-after: avoid;
+  color: #0F172A;
+}
+
+p {
+  text-align: justify;
+  orphans: 3;
+  widows: 3;
+  margin: 0 0 8pt 0;
+}
+
+/* Unbreakable Table Block with Mandatory Top Caption */
+.table-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin: 12pt 0;
+}
+
+.table-caption {
+  text-align: center;
+  font-weight: bold;
+  font-size: 10.5pt;
+  text-transform: uppercase;
+  margin-bottom: 6pt;
+  break-after: avoid;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  line-height: 1.35;
+}
+
+thead { display: table-header-group; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+
+th, td {
+  border: 0.75pt solid #94A3B8;
+  padding: 5pt 7pt;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background-color: #F1F5F9;
+  font-weight: bold;
+}
+
+/* Unbreakable Figure Block with Bottom Caption */
+.figure-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  text-align: center;
+  margin: 12pt 0;
+}
+
+.figure-block img {
+  max-width: 100%;
+  max-height: 6.2in;
+  height: auto;
+  border: 0.5pt solid #CBD5E1;
+}
+
+.figure-caption {
+  text-align: center;
+  font-size: 10pt;
+  font-style: italic;
+  margin-top: 6pt;
+  break-before: avoid;
+}
+
+/* Native CSS target-counter() Table of Contents */
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5pt;
+  border-bottom: 0.5pt dotted #CBD5E1;
+}
+
+.toc-item a {
+  text-decoration: none;
+  color: #111827;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.toc-item a::after {
+  content: target-counter(attr(href), page);
+  font-weight: bold;
+  margin-left: 8pt;
+}
+
+.toc-item.front a::after {
+  content: target-counter(attr(href), page, lower-roman);
+}
+
+/* Full-Page Code Listing Styling */
+.code-page {
+  break-before: page;
+  break-inside: avoid;
+  text-align: center;
+}
+
+.code-page img {
+  width: 100%;
+  max-height: 8.6in;
+  object-fit: contain;
+  border: 0.5pt solid #CBD5E1;
+}
+
+pre.code-block {
+  font-family: "JetBrains Mono", "Noto Sans Mono", "DejaVu Sans Mono", monospace;
+  font-size: 8.2pt;
+  line-height: 1.28;
+  background: #F8FAFC;
+  border: 0.75pt solid #CBD5E1;
+  padding: 8pt;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Placeholder for Missing Real Screenshots */
+.screenshot-placeholder {
+  border: 1.5pt dashed #64748B;
+  background: #F8FAFC;
+  padding: 36pt 16pt;
+  text-align: center;
+  color: #475569;
+  font-style: italic;
+  margin: 12pt 0;
+  break-inside: avoid;
+}
